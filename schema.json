@@ -1,0 +1,107 @@
+{
+  "type": "component",
+  "metadata": {
+    "svelteMajor": 5
+  },
+  "schema": {
+    "name": "bb-component-captcha",
+    "friendlyName": "budiCAPTCHA",
+    "description": "A drop‑in human‑verification field for Budibase forms. budiCAPTCHA supports multiple CAPTCHA providers through a unified interface, giving you flexible, provider‑agnostic bot protection with minimal setup.",
+    "icon": "ShieldCheck",
+    "showSettingsBar": true,
+    "requiredAncestors": ["form"],
+    "styles": ["padding", "background", "border"],
+    "settings": [
+      {
+        "section": true,
+        "name": "Provider",
+        "settings": [
+          {
+            "type": "select",
+            "key": "provider",
+            "label": "Provider Name",
+            "defaultValue": "cloudflare",
+            "options": [
+              { "label": "Cloudflare Turnstile", "value": "cloudflare" },
+              { "label": "reCAPTCHA v2", "value": "recaptcha2" },
+              { "label": "reCAPTCHA v3", "value": "recaptcha3" }
+            ]
+          },
+          {
+            "type": "text",
+            "key": "sitekey",
+            "label": "Site Key",
+            "placeholder": "Your CAPTCHA site key"
+          },
+          {
+            "type": "field/string",
+            "key": "field",
+            "label": "Form Field",
+            "placeholder": "Optional — bind token to a field"
+          }
+        ]
+      },
+      {
+        "section": true,
+        "name": "General",
+        "settings": [
+          {
+            "type": "validation/string",
+            "key": "validation",
+            "label": "Validation"
+          },
+          {
+            "type": "select",
+            "key": "alignment",
+            "label": "Alignment",
+            "defaultValue": "left",
+            "showInBar": true,
+            "barStyle": "buttons",
+            "options": [
+              { "label": "Left", "value": "left", "barIcon": "AlignLeft", "barTitle": "Align left" },
+              { "label": "Center", "value": "center", "barIcon": "AlignCenter", "barTitle": "Align center" },
+              { "label": "Right", "value": "right", "barIcon": "AlignRight", "barTitle": "Align right" }
+            ]
+          }
+        ]
+      },
+      {
+        "section": true,
+        "name": "Appearance",
+        "settings": [
+          {
+            "type": "select",
+            "key": "theme",
+            "label": "Theme",
+            "defaultValue": "auto",
+            "options": [
+              { "label": "Auto", "value": "auto" },
+              { "label": "Light", "value": "light" },
+              { "label": "Dark", "value": "dark" }
+            ]
+          },
+          {
+            "type": "select",
+            "key": "size",
+            "label": "Size",
+            "defaultValue": "normal",
+            "description": "\"Flexible\" and \"Invisible\" are only supported by Cloudflare Turnstile — they fall back to Normal for other providers.",
+            "options": [
+              { "label": "Compact", "value": "compact" },
+              { "label": "Normal", "value": "normal" },
+              { "label": "Flexible", "value": "flexible" },
+              { "label": "Invisible", "value": "invisible" }
+            ]
+          },
+          {
+            "type": "text",
+            "key": "action",
+            "label": "Action (optional)",
+            "defaultValue": "submit",
+            "placeholder": "e.g. submit, login"
+          }
+        ]
+      }
+    ]
+  }
+}

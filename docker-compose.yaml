@@ -1,0 +1,25 @@
+version: "3"
+services:
+  budibase:
+    restart: unless-stopped
+    image: budibase/budibase:latest
+    ports:
+      - 10001:80
+    environment:
+      API_ENCRYPTION_KEY: fkM60CwpLbrWHrsh2LJ0xJKVwWK2D5oM
+      JWT_SECRET: IwfFzaZmExnZ0kVkp84Ui15ZKVA2tnaP
+      MINIO_ACCESS_KEY: CrtfcIIKnmke4dUSLJGz6jLSeRivQUy6
+      MINIO_SECRET_KEY: xWSGg8d6lUm8ePitZ8xcwhbT25O1rbHn
+      REDIS_PASSWORD: nKDpdxt5yi2hiULlQx4PddZKDLiyjZqC
+      INTERNAL_API_KEY: sWmSCyck9BGkPbT1e6ntfEnv1gk90gt7
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: WzMXtSFqOf45Vsl1MpRhUIHnnlibAARl
+      PLUGINS_DIR: /plugins
+      BB_ADMIN_USER_EMAIL: admin@admin.com
+      BB_ADMIN_USER_PASSWORD: admin
+    volumes:
+      - budibase_data:/data
+      - /Users/ndcallahan/ndc_development/budidev/budi-plugins/bb-component-captcha:/plugins
+volumes:
+  budibase_data:
+    driver: local

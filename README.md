@@ -55,7 +55,7 @@ A simple Budibase plugin that adds human-verification protection to forms using 
 
 - `Theme` controls the visual theme of the CAPTCHA widget. Common options include `Auto`, `Light`, and `Dark`.
 - `Size` controls widget layout. For Cloudflare Turnstile, `Flexible` and `Invisible` are supported; for reCAPTCHA v2 the plugin falls back to the normal checkbox widget.
-- `Action` is used by reCAPTCHA v3 to label the interaction (for example `submit` or `login`). This is optional and defaults to `submit`.
+- `Action` is only meaningful for `reCAPTCHA v3` and is shown only when `Provider Name` is set to `reCAPTCHA v3`. It labels the reCAPTCHA action sent to Google (for example `submit` or `login`). This is optional and defaults to `submit`. It will be ignored if you select Cloudflare Turnstile or reCAPTCHA v2.
 
 ## Styles settings
 

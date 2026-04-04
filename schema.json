@@ -28,7 +28,7 @@
             ]
           },
           {
-            "type": "field/string",
+            "type": "text",
             "key": "sitekey",
             "label": "Site Key",
             "placeholder": "Your CAPTCHA site key"
@@ -38,6 +38,7 @@
             "key": "field",
             "label": "Form Field",
             "placeholder": "Optional — bind token to a field",
+            "defaultValue": "",
             "required": false
           }
         ]
@@ -97,9 +98,13 @@
           {
             "type": "text",
             "key": "action",
-            "label": "Action (optional)",
+            "label": "Action",
             "defaultValue": "submit",
-            "placeholder": "e.g. submit, login"
+            "placeholder": "e.g. submit, login",
+            "dependsOn": {
+              "setting": "provider",
+              "value": "recaptcha3"
+            }
           }
         ]
       }

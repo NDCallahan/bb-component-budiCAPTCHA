@@ -35,11 +35,39 @@
     unsubFieldStore = null;
     fieldApi = null;
     if (!formApi) return;
-    const key = field || "_bb_captcha_token";
+    // If field is set, use it. If not, register a hidden field and ensure validation includes required.
+    let key = field;
+    let useHidden = false;
+    // Clone validation array if present, otherwise start with empty
+    let validationRules = validation && Array.isArray(validation) ? validation.slice() : [];
+
+    if (!field) {
+      // Always register a hidden token field when no explicit field was provided
+      key = "_bb_captcha_token";
+      useHidden = true;
+    }
+
+    // Ensure there is a required validation rule for the CAPTCHA token so the form
+    // cannot be submitted without a valid token. If the consumer has provided their
+    // own validation rules, we only add the required rule when one isn't already
+    // present.
+    // Budibase's UIFieldValidationRule shape: { type: <FieldType>, constraint: <handler key>, error: <message> }
+    // The validator engine dispatches on rule.constraint, not rule.type.
+    // type must be "string" so parseType returns the token value as-is prior to running requiredHandler.
+    const hasRequired = validationRules.some((r) => r && r.constraint === "required");
+    if (!hasRequired) {
+      validationRules.push({ type: "string", constraint: "required", error: "Please complete the CAPTCHA" });
+    }
+
+    if (!key) return;
     const step = formStepContext ? (get(formStepContext) || 1) : 1;
 
     // registerField(field, type, defaultValue, disabled, readonly, validationRules, step)
-    const store = formApi.registerField(key, "string", "", false, false, validation || [], step);
+    // IMPORTANT: readonly must be false so Budibase includes this field in validation.
+    // Readonly fields are excluded from the form's validate() pass, which would allow
+    // the form to submit without a CAPTCHA token.
+    // Use null as default so Budibase's Required constraint (value != null && value !== "") blocks submission.
+    const store = formApi.registerField(key, "string", null, false, false, validationRules, step);
     if (store?.subscribe) {
       unsubFieldStore = store.subscribe((v) => {
         fieldApi = v?.fieldApi ?? null;
@@ -60,6 +88,8 @@
     setupFormField();
     mounted = true;
   });
+
+
 
   onDestroy(() => {
     fieldApi?.deregister();
@@ -161,7 +191,7 @@
     try {
       const t = await window.grecaptcha.execute(sitekey, { action: action || "submit" });
       token = t;
-      fieldApi?.setValue(t);
+      if (fieldApi) fieldApi.setValue(t);
       dispatch("token", { token: t });
     } catch (e) {
       console.error("[bb-captcha] reCAPTCHA v3 execute error:", e);
@@ -192,7 +222,7 @@
         callback: (t) => {
           token = t;
           errorMsg = null;
-          fieldApi?.setValue(t);
+          if (fieldApi) fieldApi.setValue(t);
           dispatch("token", { token: t });
         },
         "error-callback": () => {
@@ -200,7 +230,7 @@
             ? "Verification failed. Please try again."
             : "Verification failed. Please complete the challenge below.";
           token = null;
-          fieldApi?.setValue("");
+          if (fieldApi) fieldApi.setValue("");
           dispatch("error");
           // Turnstile hides itself on error; reset so the widget stays visible
           if (widgetId !== undefined && window.turnstile?.reset) {
@@ -212,7 +242,7 @@
           errorMsg = size === "invisible"
             ? "Challenge expired. Please try again."
             : "Challenge expired. Please complete the challenge below.";
-          fieldApi?.setValue("");
+          if (fieldApi) fieldApi.setValue("");
           dispatch("expired");
           if (widgetId !== undefined && window.turnstile?.reset) {
             try { window.turnstile.reset(widgetId); } catch (_) {}
@@ -233,13 +263,13 @@
           callback: (t) => {
             token = t;
             errorMsg = null;
-            fieldApi?.setValue(t);
+            if (fieldApi) fieldApi.setValue(t);
             dispatch("token", { token: t });
           },
           "error-callback": () => {
             errorMsg = "Verification failed. Please try again.";
             token = null;
-            fieldApi?.setValue("");
+            if (fieldApi) fieldApi.setValue("");
             if (window.grecaptcha && typeof recaptchaWidgetId === "number") {
               window.grecaptcha.reset(recaptchaWidgetId);
             }
@@ -248,7 +278,7 @@
           "expired-callback": () => {
             token = null;
             errorMsg = "Challenge expired. Please try again.";
-            fieldApi?.setValue("");
+            if (fieldApi) fieldApi.setValue("");
             if (window.grecaptcha && typeof recaptchaWidgetId === "number") {
               window.grecaptcha.reset(recaptchaWidgetId);
             }

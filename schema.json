@@ -28,7 +28,7 @@
             ]
           },
           {
-            "type": "text",
+            "type": "field/string",
             "key": "sitekey",
             "label": "Site Key",
             "placeholder": "Your CAPTCHA site key"
@@ -37,7 +37,8 @@
             "type": "field/string",
             "key": "field",
             "label": "Form Field",
-            "placeholder": "Optional — bind token to a field"
+            "placeholder": "Optional — bind token to a field",
+            "required": false
           }
         ]
       },

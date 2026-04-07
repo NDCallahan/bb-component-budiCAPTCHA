@@ -95,6 +95,12 @@
     fieldApi?.deregister();
     unsubFieldStore?.();
     if (recaptchaV3Interval) clearInterval(recaptchaV3Interval);
+    // Cleanup invisible submit listener
+    try {
+      if (attachedFormEl && submitListener) {
+        attachedFormEl.removeEventListener('submit', submitListener);
+      }
+    } catch (_) {}
   });
 
   let widgetEl;
@@ -103,6 +109,10 @@
   let token = null;
   let errorMsg = null;
   let loadError = false;
+  // For invisible Cloudflare widgets: track submit interception
+  let submitListener = null;
+  let pendingSubmitForm = null;
+  let attachedFormEl = null;
 
   $: missingKey = !sitekey || sitekey.trim() === "";
 
@@ -214,16 +224,31 @@
       if (widgetId !== undefined && window.turnstile?.remove) {
         try { window.turnstile.remove(widgetId); } catch (_) {}
       }
-      widgetId = window.turnstile.render(widgetEl, {
+        widgetId = window.turnstile.render(widgetEl, {
         sitekey,
         theme,
         size,
         action,
-        callback: (t) => {
+          callback: (t) => {
           token = t;
           errorMsg = null;
           if (fieldApi) fieldApi.setValue(t);
           dispatch("token", { token: t });
+            // If an invisible-mode submit was waiting, submit the form now
+            try {
+              if (pendingSubmitForm) {
+                // Use requestSubmit if available to respect form semantics
+                if (typeof pendingSubmitForm.requestSubmit === 'function') {
+                  pendingSubmitForm.requestSubmit();
+                } else if (typeof pendingSubmitForm.submit === 'function') {
+                  pendingSubmitForm.submit();
+                }
+                pendingSubmitForm = null;
+              }
+            } catch (e) {
+              // ignore submission errors
+              pendingSubmitForm = null;
+            }
         },
         "error-callback": () => {
           errorMsg = size === "invisible"
@@ -249,6 +274,39 @@
           }
         }
       });
+      // If using invisible mode, intercept the containing form's submit to execute Turnstile
+      if (size === 'invisible') {
+        // Find closest form element
+        let formEl = widgetEl && widgetEl.closest && widgetEl.closest('form');
+        // Fallback to formApi's element if available
+        if (!formEl && formApi && formApi.formElement) formEl = formApi.formElement;
+
+        if (formEl && !submitListener) {
+          submitListener = function (e) {
+            // Prevent double handling
+            try { e.preventDefault(); } catch (_) {}
+            // Mark pending submit so token callback will re-submit
+            pendingSubmitForm = formEl;
+            // Execute the invisible widget to obtain a token, which will trigger the callback
+            try {
+              if (widgetId !== undefined && window.turnstile?.execute) {
+                window.turnstile.execute(widgetId);
+              } else {
+                // If execute isn't available, fallback to submitting anyway
+                if (typeof formEl.requestSubmit === 'function') formEl.requestSubmit();
+                else if (typeof formEl.submit === 'function') formEl.submit();
+                pendingSubmitForm = null;
+              }
+            } catch (err) {
+              pendingSubmitForm = null;
+              if (typeof formEl.requestSubmit === 'function') formEl.requestSubmit();
+              else if (typeof formEl.submit === 'function') formEl.submit();
+            }
+          };
+          formEl.addEventListener('submit', submitListener);
+          attachedFormEl = formEl;
+        }
+      }
     } else if (provider === "recaptcha2") {
       if (!window.grecaptcha) return;
       // Only render if not already rendered in this element

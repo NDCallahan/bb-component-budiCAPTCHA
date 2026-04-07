@@ -2,6 +2,9 @@
 
 A simple Budibase plugin that adds human-verification protection to forms using Cloudflare Turnstile or Google reCAPTCHA (v2 and v3).
 
+## Video Demonstration
+
+
 ## What this plugin does
 
 - Adds a CAPTCHA field to a Budibase form.
@@ -11,6 +14,21 @@ A simple Budibase plugin that adds human-verification protection to forms using 
   - `cloudflare` — Cloudflare Turnstile
   - `recaptcha2` — Google reCAPTCHA v2
   - `recaptcha3` — Google reCAPTCHA v3
+
+## ⚠️ Security: Backend Verification Required
+
+**This component handles frontend validation only.** Without server-side verification, anyone can bypass the CAPTCHA and submit your form directly via API.
+
+**You must verify the CAPTCHA token on your backend** by calling your CAPTCHA provider's verification API. See [BACKEND-SETUP.md](BACKEND-SETUP.md) for complete setup instructions.
+
+### Quick Summary
+
+1. Get your **secret/private key** from Cloudflare or Google
+2. Add a backend verification step in your Budibase workflow or API
+3. Call `verifyToken()` in [lib/verifyToken.js](lib/verifyToken.js) with the token, provider, and secret key
+4. Only accept form submission if verification succeeds
+
+Without this, the CAPTCHA is purely aesthetic.
 
 ## Usage
 
@@ -30,6 +48,16 @@ A simple Budibase plugin that adds human-verification protection to forms using 
 - Enter your Turnstile site key in the `Site Key` field.
 - The plugin will render the Turnstile widget in the form.
 - The form will only submit after the Turnstile challenge is completed and a token is generated.
+
+Note about Invisible mode
+
+- If you choose `Size: Invisible` for Turnstile, the component automatically intercepts the closest form's submit event, calls `turnstile.execute(widgetId)`, and resumes submission once a token is returned. This ensures invisible widgets behave correctly without extra wiring in your form logic.
+
+Testing and integration
+
+- This repository includes automated test helpers:
+  - `npm test` runs a mock-based unit test harness (`test/run-tests.js`).
+  - `npm run test:integration` runs a live integration runner (`test/integration-run.js`) — requires provider secret keys and freshly generated tokens exported as environment variables. See `test/INTEGRATION.md` for details.
 
 ### 3. Use reCAPTCHA v2
 

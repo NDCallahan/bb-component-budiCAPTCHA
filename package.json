@@ -1,6 +1,6 @@
 {
   "name": "bb-component-captcha",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "A simple, drop‑in human‑verification field for Budibase forms. Choose your preferred CAPTCHA provider and add bot protection to any form with minimal setup.",
   "license": "MIT",
   "svelte": "index.js",
@@ -8,7 +8,9 @@
   "schema.metadata.svelteMajor": 5,
   "scripts": {
     "build": "rollup -c",
-    "watch": "rollup -cw"
+    "watch": "rollup -cw",
+    "test": "node test/run-tests.js",
+    "test:integration": "node test/integration-run.js"
   },
   "dependencies": {
     "svelte": "^5.0.0"
